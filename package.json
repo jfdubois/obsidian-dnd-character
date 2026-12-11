@@ -12,6 +12,8 @@
     "build:dev": "node esbuild.config.mjs dev",
     "build:prod": "node esbuild.config.mjs production",
     "catalog:generate": "node scripts/foundry-catalog/generate.mjs",
+    "workshop:run": "node scripts/workshop/run.mjs",
+    "workshop:source": "node scripts/workshop/prepare-source.mjs",
     "dev:install": "node scripts/dev-install.mjs",
     "lint": "eslint .",
     "test": "vitest run",

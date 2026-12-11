@@ -42,6 +42,13 @@ Visual and interaction acceptance is reserved for later work with the user.
 
 ## Current commands and review status
 
+- `npm run workshop:run` runs the pinned catalog generator and saves a reviewable
+  run under ignored `.tmp/workshop/latest/`: `01-source/` contains the source
+  lock, checkout verification manifest, and raw Paladin YAML inputs;
+  `02-generated/` contains copies of all four canonical JSON artifacts;
+  `run.json` records the pinned revision, generator, record count, and
+  character-file blocker. Each rerun replaces only this workshop output
+  directory.
 - `npm run test:workshop` regenerates the current catalog and checks source
   revision, record preservation, provenance, pack selection, plus Paladin
   level 1/2 source references.
@@ -49,6 +56,11 @@ Visual and interaction acceptance is reserved for later work with the user.
   `src/catalog/generated/srd-catalog.full.json` as formatted JSON. Inspect that
   generated artifact directly; the workshop does not reproduce its parsing or
   rendering logic.
+- `npm run workshop:source` prepares the exact commit from the lock file if the
+  checkout is absent, or verifies the existing checkout without changing it.
+  A wrong revision is reported and left untouched. `npm run workshop:run`
+  invokes this step before the existing generator; it accepts an alternate
+  checkout with `-- --source <checkout>`.
 - No 5etools comparison was needed for this source-export check. Treat 5eTools
   as an optional secondary reference only when the usage of a Foundry value is
   unclear and the local site is available; it is not a data source or a
