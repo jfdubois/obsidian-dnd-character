@@ -3,16 +3,20 @@
 ## Purpose
 
 This is a side track to the implementation plan in `docs/implementation-plan.md`.
-It builds repeatable, source-backed checks for the data path needed by the
-character creator and level-up flow. Its tests and fixtures should be reusable
-by the plugin's production test suite. It does not replace implementation-plan
-tasks or their approval gates.
+It uses source-generation scripts and focused tests as diagnostics for the
+source-to-catalog-to-character-data path. Test inputs must be generated from the
+pinned Foundry source; copied, hand-maintained source records are not the input
+strategy. The tests should be reusable by the plugin's production suite and do
+not replace implementation-plan tasks or approval gates.
 
-The first target is data correctness: discover eligible choices from the pinned
-catalog, apply creation and each one-level advancement transaction, persist the
-resulting character JSON, reload it, and compare the resulting state and derived
-values with independent expected results. Visual and interaction acceptance is
-reserved for later work with the user.
+The first vertical slice is a 2024 Paladin: generate and inspect source-backed
+data for a level 1 character, then apply the same process to level 2. The
+workshop checks each generated record against its original pinned YAML and
+produces a human-readable progression report. Once character creation and
+level-up interfaces exist, it will create and reload the level 1 character JSON,
+apply the level 2 transaction, and compare the resulting JSON and derived
+values. Visual and interaction acceptance is reserved for later work with the
+user.
 
 ## Current evidence and limits
 
@@ -25,33 +29,57 @@ reserved for later work with the user.
   (see `scripts/foundry-catalog/source-lock.json`). It is the source for
   structured mechanics and provenance, not by itself an oracle for every
   derived player-facing value.
+- The S3 catalog generator currently exports two records. The workshop test
+  runs that script from the pinned checkout and checks the exported records
+  against their original YAML; it does not yet create a saved character.
+- The first source-review scenario is Paladin 2024 because that class record is
+  already present in the pinned generator fixture. The report exposes its
+  level 1/2 grants, prepared-spell scaling, choices, and starting-equipment
+  references.
 - The implementation plan already requires real-source fixtures, golden
   character tests, level-up tests, rollback tests, and persistence round trips.
   This workshop will organize and extend that evidence rather than create a
   competing mechanics schema or duplicate the catalog generator.
+
+## Current commands and review status
+
+- `npm run test:workshop` regenerates the current catalog and checks source
+  revision, record preservation, provenance, pack selection, plus Paladin
+  level 1/2 source references.
+- `npm run workshop:paladin-l1-l2` regenerates the catalog and prints a
+  human-readable Markdown report to stdout. It includes granted feature text,
+  choice pools and counts, prepared-spell values, and both structured starting
+  equipment entries and the source's prose. That makes differences between
+  human-readable and structured source data visible for review.
+- The local 5etools comparison is pending. Opening `http://localhost:7775/`
+  through the available browser session failed because the browser access host
+  was unavailable. No comparison is claimed yet.
+- Character-file round-trip is blocked until the planned character schema,
+  creation transaction, and level-up transaction exist (implementation-plan
+  tasks V1.0, V1.3, L0, and the needed advancement families).
 
 ## Validation shape
 
 The workshop will grow alongside the implementation, in small independently
 verifiable steps:
 
-1. **Catalog discovery:** enumerate creator-facing definitions and unresolved
-   references from generated catalog data; identify every selected fixture by
-   stable source identity and pinned source path.
-2. **Creation:** construct valid level-1 states from catalog-backed selections;
-   cover required, optional, bounded, and invalid choices and check that the
-   resulting JSON contains choices and mutable state, not copied catalog
-   definitions or cached derived values.
-3. **Progression:** apply levels one at a time and assert every intermediate
-   level. Cover each supported advancement type and each class progression
-   breakpoint, including choices, subclass unlocks, resource scaling, and
-   spell progression where present.
-4. **Persistence:** validate serialized files, reload them, and compare state
-   plus recalculated derived output. Invalid, incomplete, and future-version
-   files must produce explicit diagnostics and must not be silently changed.
-5. **Coverage report:** state what was exercised, what remains unsupported, and
-   which source records or mechanics explain each gap. A missing fixture or
-   unsupported structure is a visible gap, never a pass.
+1. **Source generation diagnostics:** run the existing pinned catalog generator;
+   compare each exported record to its original YAML and check stable source
+   paths, revision, runtime selection, and exclusion provenance.
+2. **Human-readable source review:** render the selected records and references
+   for level 1 and 2; compare the source descriptions to the local 5etools
+   presentation when available. Foundry remains the structured-data authority.
+3. **Level 1 creation:** construct a valid character through the creation
+   transaction from source-derived choices and verify the resulting JSON.
+4. **Level 2 transaction:** load the same character, apply one level-up, save,
+   reload, and verify the accumulated choices, grants, mutable state, and
+   recalculated values.
+5. **Level 1–20 progression:** assert every intermediate level for each golden
+   build, covering every encountered advancement family and breakpoint.
+6. **Coverage report:** state what was exercised, what remains unsupported, and
+   which source records or mechanics explain each gap. Missing records,
+   unresolved references, and unsupported structures are visible failures or
+   blockers, never silent passes.
 
 Expected values must be independently grounded in the pinned Foundry records,
 official SRD rules, or simple arithmetic with explicit inputs. A test must not
@@ -87,7 +115,8 @@ The workshop is ready to hand off to frontend work when automated checks can:
 
 - prove catalog choice discovery and reference integrity for the included
   character-facing content;
-- create valid level-1 characters from reusable fixtures;
+- create and reload a valid level-1 character from source-generated choices;
+- apply level 2 through the same transaction process and verify the saved JSON;
 - progress each included golden character one level at a time through level 20;
 - resolve every baseline-critical blocker before declaring frontend handoff
   readiness, or record the user's explicit acceptance of a narrowed scope;
@@ -106,14 +135,16 @@ task sequence. Proposed workshop tasks:
 
 - **W0 — Workshop charter and constraints:** record scope, evidence rules, and
   assumptions (this document and `DECISIONS.md`).
-- **W1 — Harness and coverage manifest:** establish a deterministic, offline
-  runner and machine-readable coverage output that can consume real catalog
-  fixtures.
-- **W2 — Creation and JSON round-trip fixtures:** exercise level-1 creation and
-  persistence as those production interfaces become available.
-- **W3 — Level 1–20 golden progressions:** add full per-level scenarios and
+- **W1 — Source export diagnostics:** verify generated catalog records against
+  pinned YAML and render the Paladin level 1/2 source report (current work).
+- **W2 — Level 1 character JSON:** generate source-backed creation inputs and
+  verify creation, serialization, reload, and derived output when V1.0/V1.3
+  interfaces are available.
+- **W3 — Level 2 transaction:** apply a level-up to the same saved character and
+  verify JSON and derived values when L0 and required advancement families land.
+- **W4 — Level 1–20 progressions:** add complete per-level scenarios and
   advancement-family coverage as the progression engine lands.
-- **W4 — Catalog-wide gap report:** enumerate character-facing records,
+- **W5 — Catalog-wide gap report:** enumerate character-facing records,
   unresolved dependencies, unsupported mechanics, and coverage gaps.
 
 Task IDs are labels for this side track only. They do not authorize skipping an

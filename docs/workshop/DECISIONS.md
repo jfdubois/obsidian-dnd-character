@@ -8,7 +8,7 @@ contract, or the approved architecture.
 | ID | Constraint or decision | Why | Status |
 | --- | --- | --- | --- |
 | W-D1 | Keep the workshop on a side track and keep its artifacts in `docs/workshop/` and dedicated test/fixture paths. | The existing implementation plan has ordered tasks and approval gates; a parallel workshop must not silently reorder them or replace their source of truth. | Working |
-| W-D2 | Reuse the repository's pinned Foundry source, generated catalog, Vitest setup, and planned pure interfaces. Do not introduce another catalog generator or mechanics schema. | These are already established project authorities and prevent duplicate data models from drifting. | Working |
+| W-D2 | Reuse the repository's pinned Foundry source, existing catalog generator, generated catalog, Vitest setup, and planned pure interfaces. The workshop adds diagnostics around source generation; it does not introduce another production catalog generator or mechanics schema. | The existing generator already owns revision validation, curation, and deterministic catalog output. Comparing its exported records directly with pinned YAML detects extraction damage without creating a competing data path. | Working |
 | W-D3 | Make automated data correctness the first acceptance target; defer visual and frontend interaction judgments. | The user wants confidence that gathered selections, progression, and JSON are correct before collaborating on visual work. | User-directed |
 | W-D4 | Treat expected results as independent oracles: pinned source records, cited SRD rules, or transparent arithmetic. Never call the production calculation to compute its own expected result. | Shared implementation and expected-value code can share the same defect and falsely pass. | Working |
 | W-D5 | Exhaust finite local domains; use pairwise/interaction coverage and targeted edge cases for large cross-products; progress each selected golden character through every level 1–20. | Full character-build Cartesian products grow combinatorially, while exhaustive per-level scenarios and source-backed choice coverage remain practical and auditable. | Working |
@@ -16,23 +16,25 @@ contract, or the approved architecture.
 | W-D7 | Persist player choices and mutable state; reload and recompute derived values instead of storing duplicated catalog definitions or trusted derived output. | This follows the approved architecture and lets the workshop catch stale or inconsistent saved data. | Working |
 | W-D8 | Keep scenarios offline and identify fixtures by stable source identity plus the pinned source revision. | Offline repeatability and stable provenance make failures reproducible and keep them inside the approved SRD boundary. | Working |
 | W-D9 | Do not modify pre-existing uncommitted S5 files while adding workshop work. | The current working tree contains active, uncommitted changes whose ownership is not established by this workshop task. | Working |
+| W-D10 | Start with the pinned 2024 Paladin record and inspect levels 1 and 2 from its Foundry advancements; use source references to resolve granted features, choices, and starting equipment. | The Paladin is already the current pinned catalog fixture and the project plan names it as the representative creation/automation character. This makes the first source-to-character slice concrete and repeatable. | User-directed, working |
+| W-D11 | Generate a human-readable source report from the same pinned records and compare it with the local 5etools presentation when that site is reachable. | Raw Foundry records preserve semantics but are hard to review as a character progression; a readable report helps detect confusing or missing exported values. 5etools is a presentation comparison only, not the structured-data source. | User-directed, pending comparison |
+| W-D12 | The first progression slice must create/save/reload level 1, then apply the same level-up transaction to level 2. | Testing source records alone cannot prove that selected choices and grants populate the actual character JSON correctly. | User-directed, blocked on planned interfaces |
 
 ## Questions recorded for later review
 
 1. Should the final coverage target include every supported class under both
    SRD 5.1/2014 and SRD 5.2/2024 rulesets, or should the first complete target
    be the currently selected 2024 ruleset with 2014 as a later expansion?
-2. Which golden builds should represent the broadest combinations once
-   class-specific creation and advancement interfaces exist? The plan already
-   proposes Paladin, an ordinary caster, Warlock, equipment-focused, and
-   leveling scenarios; fixture selection should still be verified against
-   supported catalog coverage.
-3. What coverage threshold is acceptable for cross-choice pairwise scenarios?
+2. What coverage threshold is acceptable for cross-choice pairwise scenarios?
    The working default is 100% of catalog-discovered pair pairs for each
    declared interaction group, with explicit exclusions for incompatible or
    unsupported choices.
-4. Which official SRD rules pages/sections should be cited in golden expected
+3. Which official SRD rules pages/sections should be cited in golden expected
    values where Foundry metadata does not encode the rule directly?
+4. Which level 1 choice set should the Paladin scenario use for skills,
+   abilities, fighting style, weapon mastery, and starting equipment? The
+   records can be inventoried now; select reproducible valid options when the
+   creation transaction is ready.
 
 These questions do not block W0. They must be resolved from source evidence or
 reviewed before the workshop claims broad catalog coverage.

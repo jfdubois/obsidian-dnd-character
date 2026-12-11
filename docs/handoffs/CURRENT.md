@@ -121,3 +121,16 @@ npm run lint                                         # eslint ., exit 0
 ## Next eligible task
 
 - **S5 — Custom Character Sheet view and local details modal**, per `docs/implementation-plan.md` (see Key facts S5 entry above: first `src/ui/*` task — ItemView + open command + read-only record rendering + sanitized details modal; manual-test exit criteria).
+
+## Side track handoff — autonomous character-data workshop
+
+- Last updated: 2026-12-11 (W1 source-export diagnostics)
+- User goal: generate inputs from pinned Foundry data, verify the exported records for accuracy and human readability, create/save a level 1 character, then apply the same progression process to level 2 and inspect the saved JSON. Continue through level 20 after the first slice is proven. Frontend/visual acceptance remains later work with the user.
+- Workshop files: `docs/workshop/README.md`, `docs/workshop/DECISIONS.md`, `scripts/character-workshop/render-paladin-l1-l2.mjs`, `tests/workshop/catalog-source.test.ts`.
+- First source scenario: Paladin 2024, because `classes24/paladin` is already the pinned S3 fixture. The report reads the generated catalog record, checks it against pinned YAML, resolves its level 1/2 grants and choices, and displays prepared-spell scaling and starting-equipment data.
+- Exact focused commands: `npm run test:workshop` (6 tests passing); `npm run workshop:paladin-l1-l2` (regenerates the two-record catalog and prints the readable source report); `npm run lint` (passing).
+- `npm run typecheck` and `npm test` currently fail in pre-existing uncommitted S5 work: missing `src/catalog/sheet-source.ts`, `src/ui/*` modules, and Obsidian test-stub exports. Do not modify or attribute those files to W1.
+- Actual character JSON creation/round-trip has not been implemented. It depends on the planned V1.0 schema, V1.3 creation transaction, L0 ordering, and required advancement support. The source report explicitly does not claim to create a character.
+- The local 5etools comparison remains pending because the available browser host is unavailable. Do not claim a comparison until the page can be read.
+- Visible source-data note for follow-up: the Paladin record's prose describes starting-equipment choices A or B (including 150 GP for B), while its structured `startingEquipment` entries show one `AND` group with the A equipment and 9 GP. Keep both representations visible until compared; do not silently normalize the discrepancy.
+- Next workshop task: W2 — use source-generated creation inputs to create, serialize, and reload the level 1 Paladin JSON when V1.0/V1.3 interfaces are available; then W3 applies level 2 through the same transaction.
