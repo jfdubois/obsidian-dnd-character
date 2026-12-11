@@ -88,8 +88,9 @@ The workshop is ready to hand off to frontend work when automated checks can:
 - prove catalog choice discovery and reference integrity for the included
   character-facing content;
 - create valid level-1 characters from reusable fixtures;
-- progress each included golden character one level at a time through level 20
-  (or identify a precise, enumerated blocker for any unsupported path);
+- progress each included golden character one level at a time through level 20;
+- resolve every baseline-critical blocker before declaring frontend handoff
+  readiness, or record the user's explicit acceptance of a narrowed scope;
 - verify saved JSON and reload equivalence at each relevant transaction;
 - report coverage and diagnostics with source identity;
 - run without Obsidian UI interaction or network access.
