@@ -125,6 +125,7 @@ npm run lint                                         # eslint ., exit 0
 ## Side track handoff — autonomous character-data workshop
 
 - Last updated: 2026-12-11 (W1 source-export diagnostics)
+- Last workshop code commit: `4bce383` (`test: add source-driven character data workshop`), pushed to `origin/dev`.
 - User goal: generate inputs from pinned Foundry data, verify the exported records for accuracy and human readability, create/save a level 1 character, then apply the same progression process to level 2 and inspect the saved JSON. Continue through level 20 after the first slice is proven. Frontend/visual acceptance remains later work with the user.
 - Workshop files: `docs/workshop/README.md`, `docs/workshop/DECISIONS.md`, `scripts/character-workshop/render-paladin-l1-l2.mjs`, `tests/workshop/catalog-source.test.ts`.
 - First source scenario: Paladin 2024, because `classes24/paladin` is already the pinned S3 fixture. The report reads the generated catalog record, checks it against pinned YAML, resolves its level 1/2 grants and choices, and displays prepared-spell scaling and starting-equipment data.
