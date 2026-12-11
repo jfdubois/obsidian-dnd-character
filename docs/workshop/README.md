@@ -51,9 +51,10 @@ user.
   choice pools and counts, prepared-spell values, and both structured starting
   equipment entries and the source's prose. That makes differences between
   human-readable and structured source data visible for review.
-- The local 5etools comparison is pending. Opening `http://localhost:7775/`
-  through the available browser session failed because the browser access host
-  was unavailable. No comparison is claimed yet.
+- No 5etools comparison was needed for this source-export check. Treat 5eTools
+  as an optional secondary reference only when the usage of a Foundry value is
+  unclear and the local site is available; it is not a data source or a
+  workshop dependency.
 - Character-file round-trip is blocked until the planned character schema,
   creation transaction, and level-up transaction exist (implementation-plan
   tasks V1.0, V1.3, L0, and the needed advancement families).
@@ -67,8 +68,9 @@ verifiable steps:
    compare each exported record to its original YAML and check stable source
    paths, revision, runtime selection, and exclusion provenance.
 2. **Human-readable source review:** render the selected records and references
-   for level 1 and 2; compare the source descriptions to the local 5etools
-   presentation when available. Foundry remains the structured-data authority.
+   for level 1 and 2. Use 5eTools only as an optional secondary reference if
+   Foundry field usage is unclear and the local page is available. Foundry
+   remains the structured-data authority.
 3. **Level 1 creation:** construct a valid character through the creation
    transaction from source-derived choices and verify the resulting JSON.
 4. **Level 2 transaction:** load the same character, apply one level-up, save,
