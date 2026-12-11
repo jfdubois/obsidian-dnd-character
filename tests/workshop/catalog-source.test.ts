@@ -10,7 +10,6 @@ const sourceRoot = path.join(repoRoot, ".tmp", "g3", "foundry-dnd5e");
 const sourceRecordsRoot = path.join(sourceRoot, "packs", "_source");
 const lockPath = path.join(repoRoot, "scripts", "foundry-catalog", "source-lock.json");
 const generatorPath = path.join(repoRoot, "scripts", "foundry-catalog", "generate.mjs");
-const progressionReportPath = path.join(repoRoot, "scripts", "character-workshop", "render-paladin-l1-l2.mjs");
 const generatedRoot = path.join(repoRoot, "src", "catalog", "generated");
 
 interface SourceLock {
@@ -32,6 +31,7 @@ interface FoundryRecord {
     source?: { rules?: string };
     advancement?: FoundryAdvancement[];
     description?: { value?: string };
+    startingEquipment?: { type?: string; count?: number; key?: string }[];
   };
 }
 
@@ -70,7 +70,6 @@ describe("source-to-catalog workshop", () => {
   let entries: CatalogEntry[];
   let provenance: Provenance;
   let sourceByPath: Map<string, string>;
-  let sourceByUuid: Map<string, { sourcePath: string; record: FoundryRecord }>;
 
   beforeAll(() => {
     execFileSync("node", [generatorPath], { cwd: repoRoot, stdio: "pipe" });
@@ -90,18 +89,6 @@ describe("source-to-catalog workshop", () => {
       ]),
     );
 
-    sourceByUuid = new Map();
-    for (const pack of ["classes24", "feats24", "spells24", "equipment24"]) {
-      for (const filePath of listYamlFiles(path.join(sourceRecordsRoot, pack))) {
-        const sourcePath = toSourcePath(path.relative(sourceRecordsRoot, filePath));
-        const isPremium = sourceLock.premiumExclusions.some(
-          (excluded) => toSourcePath(excluded.path.replace(/^packs\/_source\//, "")) === sourcePath,
-        );
-        if (isPremium) continue;
-        const record = load(readFileSync(filePath, "utf8")) as FoundryRecord | undefined;
-        if (record?._id) sourceByUuid.set(`Compendium.dnd5e.${pack}.Item.${record._id}`, { sourcePath, record });
-      }
-    }
   });
 
   it("records the exact pinned source revision in generated provenance", () => {
@@ -151,7 +138,7 @@ describe("source-to-catalog workshop", () => {
     expect(runtime).toEqual(expectedRuntime);
   });
 
-  it("resolves the Paladin's level 1 and 2 grants to readable source records", () => {
+  it("preserves Paladin level 1 and 2 progression data in the generated JSON", () => {
     const paladin = entries.find((entry) => entry.sourcePath === "classes24/paladin");
     expect(paladin, "Paladin class source record is missing from generated catalog").toBeDefined();
     expect(paladin!.record.system?.source?.rules).toBe("2024");
@@ -174,39 +161,15 @@ describe("source-to-catalog workshop", () => {
       "phbsplDivineSmit",
     ]);
 
-    for (const [level, references] of [[1, level1Refs], [2, level2Refs]] as const) {
-      const readableSummary = references.map((uuid) => {
-        const target = sourceByUuid.get(uuid);
-        expect(target, `level ${level} reference is unresolved: ${uuid}`).toBeDefined();
-        expect(target!.record.system?.description?.value?.trim(), `${target!.sourcePath} has no description`).toBeTruthy();
-        return target!.record.name;
-      });
-      expect(readableSummary, `human-readable level ${level} grants`).toEqual(
-        level === 1
-          ? ["Lay on Hands", "Spellcasting", "Weapon Mastery"]
-          : ["Fighting Style", "Paladin's Smite", "Divine Smite"],
-      );
-    }
-
     const preparedScale = advancements.find(
       (advancement) => advancement.type === "ScaleValue" && advancement.configuration?.identifier === "max-prepared",
     )?.configuration?.scale;
     expect(preparedScale?.["1"]?.value).toBe(2);
     expect(preparedScale?.["2"]?.value).toBe(3);
-  });
 
-  it("renders a human-readable level 1 to 2 source report", () => {
-    const report = execFileSync("node", [progressionReportPath], { cwd: repoRoot, encoding: "utf8" });
-    expect(report).toContain("# Paladin source review: levels 1–2");
-    expect(report).toContain("**Lay on Hands**");
-    expect(report).toContain("**Fighting Style**");
-    expect(report).toContain("Maximum prepared spells in class source: **2**");
-    expect(report).toContain("Maximum prepared spells in class source: **3**");
-    expect(report).toContain("**Fighting Style**: choose 1 option(s)");
-    expect(report).toContain("Foundry group `AND`");
-    expect(report).toContain("6 Javelins");
-    expect(report).toContain("Choose A or B");
-    expect(report).toContain("150GP");
-    expect(report).not.toMatch(/<\/?(?:p|strong|em|h[1-6])\b/i);
+    const startingEquipment = paladin!.record.system?.startingEquipment ?? [];
+    expect(startingEquipment.some((entry) => entry.type === "currency" && entry.count === 9 && entry.key === "gp")).toBe(true);
+    expect(paladin!.record.system?.description?.value).toContain("Choose A or B");
+    expect(paladin!.record.system?.description?.value).toContain("150GP");
   });
 });

@@ -9,14 +9,13 @@ pinned Foundry source; copied, hand-maintained source records are not the input
 strategy. The tests should be reusable by the plugin's production suite and do
 not replace implementation-plan tasks or approval gates.
 
-The first vertical slice is a 2024 Paladin: generate and inspect source-backed
-data for a level 1 character, then apply the same process to level 2. The
-workshop checks each generated record against its original pinned YAML and
-produces a human-readable progression report. Once character creation and
-level-up interfaces exist, it will create and reload the level 1 character JSON,
-apply the level 2 transaction, and compare the resulting JSON and derived
-values. Visual and interaction acceptance is reserved for later work with the
-user.
+The first vertical slice is a 2024 Paladin: use the existing catalog generator
+and inspect its generated JSON for level 1 and level 2 source data. The workshop
+checks generated records against their original pinned YAML. It does not add a
+second source reader or report generator. Once character creation and level-up
+interfaces exist, it will create and reload the level 1 character JSON, apply
+the level 2 transaction, and compare the resulting JSON and derived values.
+Visual and interaction acceptance is reserved for later work with the user.
 
 ## Current evidence and limits
 
@@ -33,9 +32,9 @@ user.
   runs that script from the pinned checkout and checks the exported records
   against their original YAML; it does not yet create a saved character.
 - The first source-review scenario is Paladin 2024 because that class record is
-  already present in the pinned generator fixture. The report exposes its
-  level 1/2 grants, prepared-spell scaling, choices, and starting-equipment
-  references.
+  already present in the pinned generator fixture. Its generated JSON contains
+  level 1/2 grants, prepared-spell scaling, choices, description, and
+  starting-equipment fields.
 - The implementation plan already requires real-source fixtures, golden
   character tests, level-up tests, rollback tests, and persistence round trips.
   This workshop will organize and extend that evidence rather than create a
@@ -46,11 +45,10 @@ user.
 - `npm run test:workshop` regenerates the current catalog and checks source
   revision, record preservation, provenance, pack selection, plus Paladin
   level 1/2 source references.
-- `npm run workshop:paladin-l1-l2` regenerates the catalog and prints a
-  human-readable Markdown report to stdout. It includes granted feature text,
-  choice pools and counts, prepared-spell values, and both structured starting
-  equipment entries and the source's prose. That makes differences between
-  human-readable and structured source data visible for review.
+- `npm run catalog:generate` runs the existing generator and writes
+  `src/catalog/generated/srd-catalog.full.json` as formatted JSON. Inspect that
+  generated artifact directly; the workshop does not reproduce its parsing or
+  rendering logic.
 - No 5etools comparison was needed for this source-export check. Treat 5eTools
   as an optional secondary reference only when the usage of a Foundry value is
   unclear and the local site is available; it is not a data source or a
@@ -67,10 +65,10 @@ verifiable steps:
 1. **Source generation diagnostics:** run the existing pinned catalog generator;
    compare each exported record to its original YAML and check stable source
    paths, revision, runtime selection, and exclusion provenance.
-2. **Human-readable source review:** render the selected records and references
-   for level 1 and 2. Use 5eTools only as an optional secondary reference if
-   Foundry field usage is unclear and the local page is available. Foundry
-   remains the structured-data authority.
+2. **Generated-data review:** inspect the generator's formatted JSON for the
+   selected records and level 1/2 references. Use 5eTools only as an optional
+   secondary reference if Foundry field usage is unclear and the local page is
+   available. Foundry remains the structured-data authority.
 3. **Level 1 creation:** construct a valid character through the creation
    transaction from source-derived choices and verify the resulting JSON.
 4. **Level 2 transaction:** load the same character, apply one level-up, save,
@@ -138,7 +136,8 @@ task sequence. Proposed workshop tasks:
 - **W0 — Workshop charter and constraints:** record scope, evidence rules, and
   assumptions (this document and `DECISIONS.md`).
 - **W1 — Source export diagnostics:** verify generated catalog records against
-  pinned YAML and render the Paladin level 1/2 source report (current work).
+  pinned YAML and inspect Paladin level 1/2 data in the generated JSON
+  (current work).
 - **W2 — Level 1 character JSON:** generate source-backed creation inputs and
   verify creation, serialization, reload, and derived output when V1.0/V1.3
   interfaces are available.

@@ -16,7 +16,6 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:workshop": "vitest run tests/workshop",
-    "workshop:paladin-l1-l2": "npm run catalog:generate && node scripts/character-workshop/render-paladin-l1-l2.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
